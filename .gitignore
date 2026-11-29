@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .env
+.env.*
+.vercel/
 data/*
 !data/README.md
 *.nii
@@ -10,6 +12,8 @@ data/*
 .ipynb_checkpoints/
 .pytest_cache/
 outputs/
+*.pt
+*.pth
 .DS_Store
 
 # Private course documents must never be committed, even if copied here later.
@@ -17,3 +21,4 @@ Project Concept Proposal.pdf
 Project Concept Proposal.docx
 Team Formation and Initial Project Ideas.docx
 Team Formation and Initial Project Ideas.pdf
+.vercel

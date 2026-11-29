@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Milestone 3: small 3D U-Net lung CT segmentation research results and limitations.">
+  <title>Lung CT Lab | Milestone 3</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header><a href="./" class="brand">LUNG CT LAB</a><span class="tag">MILESTONE 3 / RESEARCH PROTOTYPE</span></header>
+  <main>
+    <section class="hero"><p class="eyebrow">FROM CT VOLUMES TO VOXEL PREDICTIONS</p><h1>A trained 3D U-Net.<br>An honest look at the results.</h1><p class="lead">A small lung lesion segmentation prototype, built with reproducible training, whole-scan prediction, and a local review interface.</p><div class="links"><a class="button" href="https://github.com/Python-Volod/senior-capstone/tree/feature/unet-smoke-test">Explore the code ↗</a><a href="#results">View saved results ↓</a></div></section>
+    <aside class="notice"><strong>Saved-results demo</strong><p>This site presents recorded experiments. It does not run inference, accept scans, or provide medical advice. CT images, patient identifiers, and model weights are not hosted here.</p></aside>
+    <section id="results"><div class="section-head"><div><p class="eyebrow">EXPERIMENT EXPLORER</p><h2>What did the model learn?</h2></div><label for="run">Saved experiment<select id="run" disabled></select></label></div><p id="status" role="status">Loading recorded results…</p><div id="metrics" class="cards"></div><p id="details" class="muted"></p><div class="charts"><article><h3>Training patch loss</h3><svg id="loss" viewBox="0 0 560 250" role="img" aria-label="Training patch loss by epoch"></svg></article><article><h3>Whole-scan validation Dice</h3><svg id="dice" viewBox="0 0 560 250" role="img" aria-label="Validation Dice percentage by epoch"></svg></article></div><p class="muted">Charts show every saved epoch. Metrics above describe the checkpoint selected by validation Dice, which may precede the final epoch. Loss values use different objectives across runs and should not be ranked directly.</p></section>
+    <section class="split"><article><p class="eyebrow">WHAT WE BUILT</p><h2>The full research workflow</h2><ul><li>CT and expert-mask loading with physical-grid validation</li><li>Small two-level 3D U-Net and patch training</li><li>Saved checkpoints, reproducible resume, and hard-negative mining</li><li>Full-volume mask export and shared segmentation metrics</li><li>Local CT viewer with expert and error overlays</li></ul></article><article class="limits"><p class="eyebrow">WHAT THE RESULTS MEAN</p><h2>Progress, with clear limits</h2><p>Only four training patients and one repeatedly consulted validation patient were used. One additional patient remains reserved for testing.</p><p>Predictions still contain extensive false positives. These results do not establish generalization or clinical usefulness. Software tests verify code behavior, not medical accuracy.</p><p>The planned 2D comparison is pending. We do not claim that this model outperforms another approach.</p></article></section>
+    <section class="local"><h2>Want to run the model?</h2><p>The complete CT viewer runs locally with separately obtained data and trained weights. Setup and commands are in the repository.</p><a href="https://github.com/Python-Volod/senior-capstone/blob/feature/unet-smoke-test/docs/local-ui.md">Read the local demo guide ↗</a></section>
+  </main><footer>University of Tampa capstone · Small 3D U-Net · Recorded research results, not a diagnostic service</footer>
+</body></html>
