@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .env
+.env.*
+.vercel/
 data/*
 !data/README.md
 *.nii
@@ -19,3 +21,4 @@ Project Concept Proposal.pdf
 Project Concept Proposal.docx
 Team Formation and Initial Project Ideas.docx
 Team Formation and Initial Project Ideas.pdf
+.vercel

@@ -4,6 +4,10 @@ Lung CT lesion segmentation research prototype. Current components include
 NIfTI pair loading, expert annotation inspection, a small 3D U-Net, and a CPU
 training/evaluation workflow. This is not a clinical diagnostic system.
 
+**[View the hosted Milestone 3 results demo](https://rushing-walnut-vx922um.tmp.now)**
+— saved experiment metrics and training curves. Live inference and CT review
+run locally; the hosted site contains no CT images or trained weights.
+
 - [Inspect an expert CT/mask pair](docs/inspect-pair.md)
 - [Run the original one-patch mechanics demo](docs/unet-smoke-test.md)
 - [Train, save checkpoints, and evaluate unseen patients](docs/training-evaluation.md)
@@ -11,6 +15,7 @@ training/evaluation workflow. This is not a clinical diagnostic system.
 - [One-patient training-fit diagnostic](docs/overfit-diagnostic.md)
 - [Training-only hard-negative mining and crop variety](docs/hard-negative-training.md)
 - [Launch the local CT viewer and prediction interface](docs/local-ui.md)
+- [Configure the temporary Vercel results demo](docs/vercel-demo.md)
 
 An initial real pair and a six-patient tumor-only pilot are available locally.
 The pilot uses four training patients, one validation patient and one reserved
