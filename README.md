@@ -4,9 +4,11 @@ Lung CT lesion segmentation research prototype. Current components include
 NIfTI pair loading, expert annotation inspection, a small 3D U-Net, and a CPU
 training/evaluation workflow. This is not a clinical diagnostic system.
 
-**[View the hosted Milestone 3 results demo](https://rushing-walnut-vx922um.tmp.now)**
-— saved experiment metrics and training curves. Live inference and CT review
-run locally; the hosted site contains no CT images or trained weights.
+**Public demo: [Lung CT Lab — Milestone 3](https://rushing-walnut-vx922um.tmp.now/)**
+
+Open the public link to explore saved experiment metrics and training curves
+without installing the project. Live model inference and CT review run in the
+local viewer; the public demo contains no CT images or trained weights.
 
 - [Inspect an expert CT/mask pair](docs/inspect-pair.md)
 - [Run the original one-patch mechanics demo](docs/unet-smoke-test.md)
