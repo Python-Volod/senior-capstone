@@ -13,32 +13,66 @@ import uuid
 
 import numpy as np
 from matplotlib.image import imsave
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+import torch
 
 from model.experiment import read_manifest
-from preprocessing.load_ct import load_volume, validate_pair
+from preprocessing.load_ct import load_volume, load_mask, validate_pair
+from evaluation.metrics import confusion, scores
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def inventory(manifest, checkpoint_root):
     # Do not expose patient identifiers or offer the reserved test scans.
-    scans = [(Path(row['ct']), row['split']) for row in read_manifest(manifest)
+    scans = [(Path(row['ct']), row['split'], Path(row['mask'])) for row in read_manifest(manifest)
              if row['split'] in {'train', 'val'}]
     checkpoints = sorted(Path(checkpoint_root).glob('*/best.pt'))
     return scans, checkpoints
 
 
-def render_slice(ct, mask, index, overlay):
+def render_slice(ct, mask, index, overlay, target=None, mode='prediction'):
     """Show canonical axial XY as rows Y/columns X, anterior at the top."""
     if index < 0 or index >= ct.shape[2]:
         raise ValueError('Slice is outside this scan.')
     gray = np.clip((ct[:, :, index].T[::-1] + 1000.) / 1400., 0, 1)
     rgb = np.repeat(gray[..., None], 3, axis=2)
-    if overlay and mask is not None:
-        selected = mask[:, :, index].T[::-1] > 0
-        rgb[selected] = .6 * rgb[selected] + .4 * np.array([1., .28, .12])
+    if mode not in {'ct', 'prediction', 'expert', 'errors'}:
+        raise ValueError('Unknown overlay mode.')
+    p = mask[:, :, index].T[::-1] > 0 if mask is not None else None
+    t = target[:, :, index].T[::-1] > 0 if target is not None else None
+    layers = []
+    if overlay and mode == 'prediction' and p is not None:
+        layers = [(p, [1., .28, .12])]
+    elif overlay and mode == 'expert' and t is not None:
+        layers = [(t, [.2, .65, 1.])]
+    elif overlay and mode == 'errors' and p is not None and t is not None:
+        layers = [(p & t, [.2, 1., .45]), (p & ~t, [1., .28, .12]), (~p & t, [.2, .65, 1.])]
+    for selected, color in layers:
+        rgb[selected] = .45 * rgb[selected] + .55 * np.array(color)
     output = BytesIO()
     imsave(output, rgb, format='png')
+    return output.getvalue()
+
+
+def training_chart(checkpoint):
+    path = checkpoint.parent / 'history.json'
+    if not path.is_file():
+        raise ValueError('No saved training history for this checkpoint.')
+    history = json.loads(path.read_text(encoding='utf-8'))
+    figure = Figure(figsize=(9, 3), layout='constrained', facecolor='#111c28')
+    for axis, title, values in zip(figure.subplots(1, 2), ['Training patch loss', 'Validation Dice (%)'],
+                                  [[h['train_patch_loss'] for h in history],
+                                   [100 * h['validation']['aggregation']['macro_case']['dice'] for h in history]]):
+        axis.set_facecolor('#111c28')
+        axis.plot([h['epoch'] for h in history], values, color='#83dfcd', marker='o')
+        axis.set_title(title, color='white')
+        axis.set_xlabel('Epoch', color='white')
+        axis.tick_params(colors='white')
+        axis.grid(alpha=.15)
+    output = BytesIO()
+    FigureCanvasAgg(figure).print_png(output)
     return output.getvalue()
 
 
@@ -49,6 +83,7 @@ class Demo:
         self.lock = threading.RLock()
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.ct = self.mask = self.scan = self.output = None
+        self.target = self.metadata = None
         self.state = {'status': 'empty', 'message': 'Choose a scan to begin.'}
 
     def start(self, action, choice):
@@ -67,13 +102,22 @@ class Demo:
     def work(self, action, choice):
         try:
             if action == 'open':
-                ct = load_volume(self.scans[choice][0])
+                ct, metadata = load_volume(self.scans[choice][0], return_metadata=True)
+                target, target_metadata = load_mask(self.scans[choice][2], return_metadata=True)
+                validate_pair(ct, target, metadata, target_metadata)
                 with self.lock:
                     self.ct, self.scan = ct, choice
+                    self.target, self.metadata = target, metadata
                     self.mask = self.output = None
                     self.state = {'status': 'ready', 'message': 'Scan loaded. Ready for prediction.',
-                                  'slices': ct.shape[2], 'shape': list(ct.shape), 'scan_index': choice}
+                                  'slices': ct.shape[2], 'shape': list(ct.shape), 'scan_index': choice,
+                                  'split': self.scans[choice][1], 'expert': True,
+                                  'label_scope': 'All nonzero expert labels (before prediction)'}
             else:
+                config = torch.load(self.checkpoints[choice], map_location='cpu', weights_only=True)['config']
+                if not set(np.unique(self.target)) <= {0, *config['labels']}:
+                    raise ValueError('Checkpoint labels do not cover the expert annotations.')
+                target = np.isin(self.target, config['labels'])
                 # Reuse the CLI in a separate process: no alternate model/preprocessing.
                 output = self.output_root / uuid.uuid4().hex / 'prediction.nii.gz'
                 result = subprocess.run([sys.executable, '-m', 'model.predict', '--ct',
@@ -83,14 +127,16 @@ class Demo:
                 if result.returncode:
                     raise ValueError('Prediction failed. Check the local terminal for details.')
                 mask, metadata = load_volume(output, return_metadata=True)
-                _, source_metadata = load_volume(self.scans[self.scan][0], return_metadata=True)
-                validate_pair(self.ct, mask, source_metadata, metadata)
+                validate_pair(self.ct, mask, self.metadata, metadata)
                 summary = json.loads(Path(str(output) + '.json').read_text())
                 with self.lock:
                     self.mask, self.output = mask, output
                     self.state = {'status': 'ready', 'message': 'Prediction complete.',
                                   'slices': self.ct.shape[2], 'shape': list(self.ct.shape),
                                   'scan_index': self.scan, 'checkpoint': self.checkpoints[choice].parent.name,
+                                  'checkpoint_index': choice, 'expert': True, 'split': self.scans[self.scan][1],
+                                  'label_scope': 'Expert label IDs: ' + ', '.join(map(str, config['labels'])),
+                                  'metrics': scores(confusion(mask, target)),
                                   'prediction': True, 'voxels': summary['foreground_voxels'],
                                   'seconds': round(summary['network_inference_seconds'], 1),
                                   'epoch': summary['checkpoint_epoch'], 'threshold': summary['threshold']}
@@ -101,6 +147,7 @@ class Demo:
             with self.lock:
                 if action == 'open':
                     self.ct = self.mask = self.scan = self.output = None
+                    self.target = self.metadata = None
                 self.state = {'status': 'error', 'message': 'Could not load this scan.' if action == 'open'
                               else 'Prediction failed; see the local terminal. Reload a scan to retry.'}
 
@@ -140,19 +187,24 @@ def handler_for(demo, port):
                     return self.send((Path(__file__).parent / name).read_bytes(), kind)
                 with demo.lock:
                     if url.path == '/api/catalog':
-                        value = {'scans': [f'Scan {i+1:02} · {split}' for i, (_, split) in enumerate(demo.scans)],
+                        value = {'scans': [f'Scan {i+1:02} · {row[1]}' for i, row in enumerate(demo.scans)],
                                  'checkpoints': [p.parent.name for p in demo.checkpoints]}
                         return self.send(json.dumps(value).encode())
                     if url.path == '/api/status':
                         return self.send(json.dumps(demo.state).encode())
+                    if url.path == '/api/history':
+                        index = int(parse_qs(url.query).get('checkpoint', ['-1'])[0])
+                        if not 0 <= index < len(demo.checkpoints):
+                            raise ValueError('Unknown checkpoint.')
+                        return self.send(training_chart(demo.checkpoints[index]), 'image/png')
                     if url.path == '/api/slice' and demo.ct is not None and demo.state['status'] != 'busy':
                         query = parse_qs(url.query)
                         return self.send(render_slice(demo.ct, demo.mask, int(query.get('z', ['0'])[0]),
-                                                      query.get('overlay', ['0'])[0] == '1'), 'image/png')
+                                                      True, demo.target, query.get('mode', ['prediction'])[0]), 'image/png')
                     if url.path == '/api/download' and demo.output and demo.state['status'] != 'busy':
                         return self.send(demo.output.read_bytes(), 'application/gzip', download=True)
                 self.send(b'{}', status=404)
-            except (ValueError, OSError):
+            except (ValueError, OSError, KeyError, TypeError):
                 self.send(b'{"message":"Request could not be completed."}', status=400)
 
         def do_POST(self):
