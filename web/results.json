@@ -1,0 +1,157 @@
+{
+  "runs": [
+    {
+      "name": "BCE baseline",
+      "description": "Initial unweighted binary cross-entropy experiment.",
+      "selected_epoch": 1,
+      "metrics": {
+        "dice": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "iou": 0.0,
+        "tp": 0,
+        "fp": 1280,
+        "fn": 2297
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.3722747626961791,
+          "dice": 0.0
+        },
+        {
+          "epoch": 2,
+          "loss": 0.23435532131406944,
+          "dice": 0.0
+        },
+        {
+          "epoch": 3,
+          "loss": 0.16925440693739802,
+          "dice": 0.0
+        },
+        {
+          "epoch": 4,
+          "loss": 0.13542672545008827,
+          "dice": 0.0
+        },
+        {
+          "epoch": 5,
+          "loss": 0.11087456824316178,
+          "dice": 0.0
+        }
+      ]
+    },
+    {
+      "name": "Foreground-aware training",
+      "description": "Positive-weighted BCE mixed with Dice loss.",
+      "selected_epoch": 8,
+      "metrics": {
+        "dice": 0.003448939857506579,
+        "precision": 0.0017329867359861361,
+        "recall": 0.3508924684370919,
+        "iou": 0.0017274488623699054,
+        "tp": 806,
+        "fp": 464287,
+        "fn": 1491
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.5869115295354277,
+          "dice": 0.0
+        },
+        {
+          "epoch": 2,
+          "loss": 0.6133221751078963,
+          "dice": 0.0
+        },
+        {
+          "epoch": 3,
+          "loss": 0.5412672169040889,
+          "dice": 0.0011119183077526993
+        },
+        {
+          "epoch": 4,
+          "loss": 0.5379239362664521,
+          "dice": 0.0002927224870854198
+        },
+        {
+          "epoch": 5,
+          "loss": 0.4758402989245951,
+          "dice": 4.3642632305367496e-05
+        },
+        {
+          "epoch": 6,
+          "loss": 0.47129683880484663,
+          "dice": 0.0004876695282217719
+        },
+        {
+          "epoch": 7,
+          "loss": 0.42904006427852437,
+          "dice": 0.0
+        },
+        {
+          "epoch": 8,
+          "loss": 0.4125821646885015,
+          "dice": 0.003448939857506579
+        }
+      ]
+    },
+    {
+      "name": "Hard-negative training",
+      "description": "Training-only error mining with varied foreground crops.",
+      "selected_epoch": 3,
+      "metrics": {
+        "dice": 0.008429379630079918,
+        "precision": 0.004254292130786758,
+        "recall": 0.45276447540269915,
+        "iou": 0.00423252861026551,
+        "tp": 1040,
+        "fp": 243419,
+        "fn": 1257
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "loss": 0.5272037322938559,
+          "dice": 5.4615958783156436e-05
+        },
+        {
+          "epoch": 2,
+          "loss": 0.4555484666052507,
+          "dice": 0.0008294254633617252
+        },
+        {
+          "epoch": 3,
+          "loss": 0.5302898994115139,
+          "dice": 0.008429379630079918
+        },
+        {
+          "epoch": 4,
+          "loss": 0.4956908531021327,
+          "dice": 0.0
+        },
+        {
+          "epoch": 5,
+          "loss": 0.5305766775272787,
+          "dice": 0.0010498866268260614
+        },
+        {
+          "epoch": 6,
+          "loss": 0.4901592378882924,
+          "dice": 0.0
+        },
+        {
+          "epoch": 7,
+          "loss": 0.414113876870033,
+          "dice": 0.0
+        },
+        {
+          "epoch": 8,
+          "loss": 0.450613396400513,
+          "dice": 0.0011876596506772488
+        }
+      ]
+    }
+  ]
+}
