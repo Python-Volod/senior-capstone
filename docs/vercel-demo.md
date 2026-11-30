@@ -1,5 +1,12 @@
 # Temporary Vercel demo
 
+The original static-only deployment below is historical. The current
+[production results site](https://rushing-walnut-vx922um-tarun-vigneswarans-projects.vercel.app/)
+includes a link to an access-controlled live Python viewer. See the
+[live deployment guide](vercel-live-viewer.md). The root configuration still
+builds the static results page; live deployment uses the separate generated
+upload folder documented in that guide.
+
 Current [hosted results demo](https://rushing-walnut-vx922um.tmp.now) is claimed
 under Tarun Vigneswaran's projects in Vercel (project `rushing-walnut-vx922um`).
 The original deployment was uploaded through the CLI. A GitHub connection has

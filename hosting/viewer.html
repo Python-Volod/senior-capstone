@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lung CT · Online viewer</title><link rel="stylesheet" href="/viewer.css"><script src="/viewer.js" defer></script></head>
+<body><header><a href="/">LUNG CT LAB</a><span>TEAM RESEARCH DEMO</span></header><main>
+<p class="eyebrow">3D U-NET · LIVE INFERENCE ON VERCEL</p><h1>Explore a scan.<br>Inspect the prediction.</h1>
+<p>One validation scan, the selected epoch 3 checkpoint, and the same inference pipeline used locally.</p>
+<form id="login"><label for="key">Team access key</label><div class="login-row"><input id="key" type="password" autocomplete="off" required><button>Open viewer</button></div></form>
+<p id="status" role="status">Enter your team access key to load the demo.</p>
+<section id="workspace" hidden><div class="toolbar"><button id="run">Run 3D U-Net</button><label>View <select id="mode"><option value="ct">CT only</option><option value="expert">Expert annotation</option><option value="prediction" disabled>Prediction</option><option value="errors" disabled>Prediction errors</option></select></label></div>
+<canvas id="scan" aria-label="Axial CT slice and selected overlay"></canvas>
+<label for="slice">Slice <output id="number"></output></label><input id="slice" type="range" min="0" value="0">
+<p>Canonical RAS+ · anterior at top · patient's right on image right</p><p id="legend"></p><p id="metrics"></p></section>
+<aside><strong>Research prototype</strong><p>Extensive false positives remain. These scores describe one repeatedly used validation patient, not general or clinical accuracy. Orange = prediction / false positive, blue = expert / missed annotation, green = overlap.</p><p>This hosted demo processes a fixed validation scan on Vercel. It does not accept patient uploads. Keep the access key within the project team.</p></aside></main></body></html>

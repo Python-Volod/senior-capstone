@@ -4,11 +4,13 @@ Lung CT lesion segmentation research prototype. Current components include
 NIfTI pair loading, expert annotation inspection, a small 3D U-Net, and a CPU
 training/evaluation workflow. This is not a clinical diagnostic system.
 
-**Public demo: [Lung CT Lab — Milestone 3](https://rushing-walnut-vx922um.tmp.now/)**
+**Results site: [Lung CT Lab — Milestone 3](https://rushing-walnut-vx922um-tarun-vigneswarans-projects.vercel.app/)**
 
-Open the public link to explore saved experiment metrics and training curves
-without installing the project. Live model inference and CT review run in the
-local viewer; the public demo contains no CT images or trained weights.
+Explore saved experiment metrics and training curves without installing the
+project. The [interactive team viewer](https://rushing-walnut-vx922um-tarun-vigneswarans-projects.vercel.app/viewer.html)
+also runs live inference on a fixed validation scan and requires a team access
+key. CT data and weights are private function assets, outside the public site
+files. The complete local viewer remains available separately.
 
 - [Inspect an expert CT/mask pair](docs/inspect-pair.md)
 - [Run the original one-patch mechanics demo](docs/unet-smoke-test.md)
@@ -18,6 +20,7 @@ local viewer; the public demo contains no CT images or trained weights.
 - [Training-only hard-negative mining and crop variety](docs/hard-negative-training.md)
 - [Launch the local CT viewer and prediction interface](docs/local-ui.md)
 - [Configure the temporary Vercel results demo](docs/vercel-demo.md)
+- [Deploy the live Python viewer on Vercel](docs/vercel-live-viewer.md)
 
 An initial real pair and a six-patient tumor-only pilot are available locally.
 The pilot uses four training patients, one validation patient and one reserved
