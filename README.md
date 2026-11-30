@@ -56,9 +56,10 @@ The local viewer can display the annotation and prediction errors.
 Patient groups are kept separate across training, validation and testing.
 The six-patient pilot has four training patients, one repeatedly consulted
 validation patient and one reserved test patient. No independent test result
-or completed 2D-versus-3D comparison is claimed. The saved-results website
-runs separately from the local Python model; online inference and automatic
-GitHub deployments are not configured.
+or completed 2D-versus-3D comparison is claimed. The Vercel site includes saved
+results and an access-controlled live inference viewer for one validation scan.
+Deployments currently use a manual upload; automatic GitHub deployments are
+not configured.
 
 See the linked guides above for environment setup, data conventions,
 training commands, checkpoint resume, evaluation and demo instructions.
